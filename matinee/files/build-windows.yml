@@ -1,0 +1,65 @@
+name: Build Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r server/requirements.txt -r packaging/windows/requirements-build.txt
+
+      - name: Download ffmpeg
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip ffmpeg-tmp
+          New-Item -ItemType Directory packaging/windows/ffmpeg -Force | Out-Null
+          Copy-Item (Get-ChildItem ffmpeg-tmp -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName packaging/windows/ffmpeg/
+
+      - name: Build the app
+        working-directory: packaging/windows
+        run: pyinstaller matinee.spec --noconfirm --distpath ../../dist --workpath ../../build
+
+      - name: Self-test the built app
+        run: dist\Matinee\Matinee.exe --selftest
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $version = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.Substring(1) } else { "0.1.0" }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyVersion=$version" packaging\windows\matinee.iss
+
+      - name: Make the portable zip
+        shell: pwsh
+        run: Compress-Archive -Path dist\Matinee -DestinationPath dist\Matinee-portable.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matinee-windows
+          path: |
+            dist/Matinee-Setup.exe
+            dist/Matinee-portable.zip
+
+      - name: Publish a release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Matinee-Setup.exe
+            dist/Matinee-portable.zip
