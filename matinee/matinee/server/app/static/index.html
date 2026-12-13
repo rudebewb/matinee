@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Matinee</title>
+<style>
+:root{
+  --bg:#f3f4f6; --panel:#ffffff; --line:#dde0e6; --text:#14171c; --muted:#5b6370;
+  --accent:#2f5bea; --on-accent:#ffffff; --card:150px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#121418;--panel:#1b1e24;--line:#2a2f38;--text:#eceef2;--muted:#9aa2af;--accent:#8aa4ff;--on-accent:#0d1226}
+}
+@media (min-width:900px){:root{--card:190px}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 var(--font);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;
+  padding:12px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line)}
+.brand{font-weight:750;font-size:1.25rem;letter-spacing:-.03em;margin-right:auto}
+.search{order:3;flex:1 1 100%}
+@media (min-width:640px){.brand{margin-right:0}.search{order:0;flex:1 1 auto;max-width:520px}.add{margin-left:auto}}
+input[type=search],input[type=text],select{width:100%;min-height:44px;padding:0 14px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel)}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn:disabled{opacity:.6;cursor:default}
+.link{background:none;border:0;padding:8px 4px;color:var(--muted);cursor:pointer;text-decoration:underline}
+
+main{padding:8px 16px 48px;max-width:1500px;margin:0 auto}
+section{margin-top:24px}
+h2{font-size:1.1rem;letter-spacing:-.01em;margin:0 0 12px}
+.row{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
+.row .card{flex:0 0 var(--card);scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--card),1fr));gap:22px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chip{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+.card{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;border-radius:10px}
+.poster{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
+.poster img,.ph{position:absolute;inset:0;width:100%;height:100%}
+.poster img{object-fit:cover}
+.ph{display:grid;place-items:center;padding:12px;text-align:center;font-weight:650;color:var(--muted);overflow-wrap:anywhere}
+.card:hover .poster{border-color:var(--muted)}
+.bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(0,0,0,.45)}
+.bar i{display:block;height:100%;background:var(--accent)}
+.t{display:block;margin-top:8px;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.s{display:block;color:var(--muted);font-size:.875rem}
+
+.empty{padding:48px 16px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--text);margin-bottom:6px}
+.empty .btn{margin-top:14px}
+.more{display:block;margin:28px auto 0}
+
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--panel);color:var(--text);
+  width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.pad{padding:20px}
+.detail{display:grid;gap:18px;grid-template-columns:1fr}
+.detail .poster{width:150px}
+@media (min-width:600px){.detail{grid-template-columns:200px 1fr}.detail .poster{width:auto}}
+.detail h2{font-size:1.5rem;letter-spacing:-.02em;margin:0 0 6px}
+.meta{display:flex;gap:14px;color:var(--muted);margin:0 0 14px}
+.overview{margin:0 0 20px;max-width:60ch}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:600}
+.hint{font-weight:400;color:var(--muted);font-size:.875rem}
+.err{color:#d6336c;min-height:1.2em;margin:0}
+@media (prefers-color-scheme:dark){.err{color:#ff8fa8}}
+
+#player{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;background:#000}
+#player video{width:100%;height:100%;background:#000}
+#player .top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;
+  padding:max(12px,env(safe-area-inset-top)) 16px 24px;background:linear-gradient(#000a,#0000);color:#fff;pointer-events:none}
+#player .top *{pointer-events:auto}
+#player .top .btn{background:#0008;color:#fff;border-color:#fff4}
+
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;
+  transition:opacity .2s;z-index:20;max-width:calc(100vw - 32px)}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Matinee</div>
+  <div class="search"><label class="sr" for="q">Search titles</label>
+    <input id="q" type="search" placeholder="Search titles" autocomplete="off"></div>
+  <button class="btn add" id="add-btn" type="button">Add library</button>
+</header>
+
+<main>
+  <section id="continue" hidden>
+    <h2>Continue watching</h2>
+    <div class="row" id="continue-row"></div>
+  </section>
+  <section>
+    <div class="chips" id="chips" role="group" aria-label="Libraries"></div>
+    <div id="library"></div>
+  </section>
+</main>
+
+<dialog id="detail"><div class="pad" id="detail-body"></div></dialog>
+
+<dialog id="add">
+  <form class="pad" id="add-form">
+    <h2>Add a library</h2>
+    <label>Name <input name="name" type="text" required placeholder="Movies"></label>
+    <label>Folder on the server <input name="path" type="text" required placeholder="/media/movies">
+      <span class="hint">Use the path as the server sees it.</span></label>
+    <label>Type <select name="kind"><option value="movie">Movies</option><option value="show">TV shows</option></select></label>
+    <p class="err" id="add-err" role="alert"></p>
+    <div class="actions">
+      <button class="btn primary" id="add-submit" type="submit">Add and scan</button>
+      <button class="btn" type="button" id="add-cancel">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="player">
+  <video id="video" controls playsinline></video>
+  <div class="top"><button class="btn" id="player-close" type="button">Close</button><strong id="player-title"></strong></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="/hls.min.js"></script>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const PAGE = 60, MIN_RESUME = 5, JSON_HEADERS = {'content-type': 'application/json'};
+const state = {libraries: [], libraryId: null, q: '', offset: 0};
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (!r.ok) {
+    let msg; try { msg = (await r.json()).detail; } catch {}
+    throw new Error(typeof msg === 'string' ? msg : `Request failed (${r.status})`);
+  }
+  return r.json();
+}
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  el.append(...kids.flat().filter(k => k != null && k !== false));
+  return el;
+}
+const pad = n => String(n).padStart(2, '0');
+function runtime(s) {
+  if (!s) return '';
+  const m = Math.max(1, Math.round(s / 60));
+  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+}
+function clock(s) {
+  s = Math.floor(s);
+  const hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60);
+  return `${hh ? hh + ':' + pad(mm) : mm}:${pad(s % 60)}`;
+}
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ---------- cards ---------- */
+function card(m, resume) {
+  const poster = h('div', {class: 'poster'}, h('span', {class: 'ph'}, m.title),
+    m.poster_url ? h('img', {src: m.poster_url, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer',
+      onerror: e => e.target.remove()}) : null);
+  if (resume) poster.append(h('div', {class: 'bar'},
+    h('i', {style: `width:${Math.min(100, m.position / m.duration * 100)}%`})));
+  const sub = resume ? `${runtime(m.duration - m.position)} left`
+    : m.season != null ? `S${pad(m.season)}${m.episode != null ? 'E' + pad(m.episode) : ''}` : (m.year || '');
+  return h('button', {class: 'card', type: 'button', onclick: () => openDetail(m)},
+    poster, h('span', {class: 't'}, m.title), h('span', {class: 's'}, sub));
+}
+
+/* ---------- data ---------- */
+async function loadContinue() {
+  let items = [];
+  try { items = await api('/continue-watching'); } catch {}
+  $('#continue').hidden = !items.length;
+  $('#continue-row').replaceChildren(...items.map(m => card(m, true)));
+}
+function renderChips() {
+  const chips = $('#chips');
+  if (!state.libraries.length) return chips.replaceChildren();
+  const chip = (label, id) => h('button', {class: 'chip', type: 'button', 'aria-pressed': String(state.libraryId === id),
+    onclick: () => { state.libraryId = id; renderChips(); loadGrid(); }}, label);
+  const kids = [chip('All', null), ...state.libraries.map(l => chip(l.name, l.id))];
+  if (state.libraryId != null) kids.push(h('button', {class: 'link', type: 'button', onclick: rescan}, 'Rescan'));
+  chips.replaceChildren(...kids);
+}
+async function loadLibraries() {
+  state.libraries = await api('/libraries');
+  if (!state.libraries.some(l => l.id === state.libraryId)) state.libraryId = null;
+  renderChips();
+}
+async function loadGrid(append = false) {
+  if (!append) state.offset = 0;
+  const params = new URLSearchParams({limit: PAGE, offset: state.offset});
+  if (state.q) params.set('q', state.q);
+  if (state.libraryId != null) params.set('library_id', state.libraryId);
+  const items = await api('/media?' + params);
+  state.offset += items.length;
+  const box = $('#library');
+  if (!append) box.replaceChildren();
+  if (!append && !items.length) return box.append(emptyState());
+  let grid = $('.grid', box);
+  if (!grid) { grid = h('div', {class: 'grid'}); box.append(grid); }
+  grid.append(...items.map(m => card(m, false)));
+  $('.more', box)?.remove();
+  if (items.length === PAGE) box.append(h('button', {class: 'btn more', type: 'button',
+    onclick: () => loadGrid(true)}, 'Show more'));
+}
+function emptyState() {
+  if (state.q) return h('div', {class: 'empty'}, h('h2', {}, `No titles match “${state.q}”`),
+    h('p', {}, 'Check the spelling or try a shorter search.'));
+  if (!state.libraries.length) return h('div', {class: 'empty'}, h('h2', {}, 'Your library is empty'),
+    h('p', {}, 'Add a folder of videos and they will show up here.'),
+    h('button', {class: 'btn primary', type: 'button', onclick: () => $('#add').showModal()}, 'Add your first library'));
+  return h('div', {class: 'empty'}, h('h2', {}, 'No videos found'),
+    h('p', {}, 'Check that the folder contains video files, then rescan.'));
+}
+async function rescan() {
+  try {
+    const r = await api(`/libraries/${state.libraryId}/scan`, {method: 'POST'});
+    toast(r.added ? `Found ${r.added} new ${r.added === 1 ? 'title' : 'titles'}.` : 'No new titles found.');
+    await loadGrid();
+  } catch (e) { toast(e.message); }
+}
+const refreshAll = () => Promise.all([loadLibraries().then(() => loadGrid()), loadContinue()]);
+
+/* ---------- search ---------- */
+let searchTimer;
+$('#q').addEventListener('input', e => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { state.q = e.target.value.trim(); loadGrid(); }, 250);
+});
+
+/* ---------- detail ---------- */
+async function openDetail(m) {
+  let p = {position: 0, watched: false};
+  try { p = await api(`/media/${m.id}/progress`); } catch {}
+  const at = !p.watched && p.position >= MIN_RESUME ? p.position : 0;
+  const dlg = $('#detail');
+  const play = from => { dlg.close(); startPlayback(m, from); };
+  const meta = [m.year, runtime(m.duration)].filter(Boolean).map(x => h('span', {}, x));
+  $('#detail-body').replaceChildren(h('div', {class: 'detail'},
+    card(m, false).firstChild,
+    h('div', {},
+      h('h2', {}, m.title),
+      h('p', {class: 'meta'}, ...meta),
+      h('p', {class: 'overview'}, m.overview || 'No description available.'),
+      h('div', {class: 'actions'},
+        h('button', {class: 'btn primary', type: 'button', onclick: () => play(at)}, at ? `Resume from ${clock(at)}` : 'Play'),
+        at ? h('button', {class: 'btn', type: 'button', onclick: () => play(0)}, 'Start over') : null,
+        h('button', {class: 'btn', type: 'button', onclick: () => dlg.close()}, 'Close')))));
+  dlg.showModal();
+}
+$('#detail').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+/* ---------- add library ---------- */
+$('#add-btn').addEventListener('click', () => { $('#add-err').textContent = ''; $('#add').showModal(); });
+$('#add-cancel').addEventListener('click', () => $('#add').close());
+$('#add-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.currentTarget, fd = new FormData(form), btn = $('#add-submit'), err = $('#add-err');
+  btn.disabled = true; btn.textContent = 'Scanning…'; err.textContent = '';
+  try {
+    const lib = await api('/libraries', {method: 'POST', headers: JSON_HEADERS,
+      body: JSON.stringify({name: fd.get('name').trim(), path: fd.get('path').trim(), kind: fd.get('kind')})});
+    const r = await api(`/libraries/${lib.id}/scan`, {method: 'POST'});
+    $('#add').close(); form.reset();
+    toast(`Added ${r.added} ${r.added === 1 ? 'title' : 'titles'} to ${lib.name}.`);
+    state.libraryId = lib.id;
+    await refreshAll();
+  } catch (x) {
+    err.textContent = x.message === 'Path is not a directory' ? "That folder doesn't exist on the server." : x.message;
+  } finally { btn.disabled = false; btn.textContent = 'Add and scan'; }
+});
+
+/* ---------- playback ---------- */
+const video = $('#video'), player = $('#player');
+let hls = null, current = null, mode = '', timer = null;
+
+function teardownHls() { if (hls) { hls.destroy(); hls = null; } }
+function whenReady(from) {
+  video.addEventListener('loadedmetadata', () => { if (from) video.currentTime = from; video.play().catch(() => {}); }, {once: true});
+}
+function startPlayback(m, from) {
+  current = m;
+  $('#player-title').textContent = m.title;
+  player.showModal();
+  const direct = () => {
+    teardownHls(); mode = 'direct';
+    video.src = `/media/${m.id}/stream`; whenReady(from);
+  };
+  const src = `/media/${m.id}/hls/index.m3u8`;
+  if (window.Hls && Hls.isSupported()) {
+    mode = 'hls';
+    hls = new Hls({startPosition: from || -1});
+    hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal && current === m && mode === 'hls') direct(); });
+    hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+    hls.loadSource(src); hls.attachMedia(video);
+  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    mode = 'native'; video.src = src; whenReady(from);
+  } else direct();
+}
+video.addEventListener('error', () => {
+  if (current && mode === 'native') { mode = 'direct'; video.src = `/media/${current.id}/stream`; whenReady(video.currentTime); }
+});
+
+function report() {
+  if (!current || !(video.currentTime > 0)) return;
+  const body = {position: video.currentTime};
+  const dur = current.duration || (isFinite(video.duration) ? video.duration : null);
+  if (dur) body.duration = dur;
+  fetch(`/media/${current.id}/progress`, {method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(body), keepalive: true}).catch(() => {});
+}
+video.addEventListener('play', () => { clearInterval(timer); timer = setInterval(report, 10000); });
+video.addEventListener('pause', () => { clearInterval(timer); report(); });
+video.addEventListener('ended', () => { clearInterval(timer); report(); });
+addEventListener('pagehide', report);
+
+$('#player-close').addEventListener('click', () => player.close());
+player.addEventListener('close', () => {
+  report(); clearInterval(timer); video.pause(); teardownHls();
+  video.removeAttribute('src'); video.load();
+  current = null; mode = '';
+  setTimeout(loadContinue, 300);
+});
+
+refreshAll().catch(e => toast(e.message));
+</script>
+</body>
+</html>

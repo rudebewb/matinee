@@ -1,0 +1,54 @@
+# Generate the Xcode project with: xcodegen generate   (brew install xcodegen)
+name: Matinee
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  Matinee:
+    type: application
+    platform: iOS
+    sources: [Matinee]
+    info:
+      path: Matinee/Info.plist
+      properties:
+        CFBundleDisplayName: Matinee
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Home servers usually speak plain http on a local address.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        NSLocalNetworkUsageDescription: Matinee connects to your media server on your home network.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.matinee
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+  MatineeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [MatineeTests]
+    dependencies:
+      - target: Matinee
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.matinee.tests
+schemes:
+  Matinee:
+    build:
+      targets:
+        Matinee: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [MatineeTests]
